@@ -126,19 +126,20 @@
         }
         #envelope-wrapper {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle, #fff0f3 0%, #ffd1dc 100%);
+            background: radial-gradient(circle at 50% 42%, #FFFDFA 0%, #FDEFEC 48%, #F6D5D6 100%);
             z-index: 9999; display: flex; flex-direction: column;
             justify-content: center; align-items: center;
             transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
         }
         .envelope-container {
-            position: relative; width: 360px; height: 250px; perspective: 1400px; 
-            filter: drop-shadow(0 25px 40px rgba(136, 14, 79, 0.25));
+            position: relative; flex: none; width: 360px; height: 250px; perspective: 1400px;
+            animation: env-float 6s ease-in-out infinite;
         }
+        /* 信封內側：香檳金襯裡 */
         .envelope-body {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--env-body); border: 2px solid var(--gold-primary);
-            border-radius: 6px; z-index: 1;
+            position: absolute; inset: 0; box-sizing: border-box; border-radius: 7px; z-index: 1;
+            background: linear-gradient(180deg, #D9BC82 0%, #F3E2BD 60%);
+            box-shadow: 0 2px 4px rgba(70, 6, 20, 0.25), 0 18px 30px -8px rgba(90, 8, 28, 0.38), 0 40px 60px -20px rgba(90, 8, 28, 0.35);
         }
         .envelope-letter {
             position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px;
@@ -161,30 +162,51 @@
         .card-back .names { font-size: 2.2rem; color: var(--magenta-primary); letter-spacing: 2px; }
         .card-back .names .heart-beat { font-size: 1.8rem; margin: 0 5px; }
         .envelope-front {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
-            z-index: 3; pointer-events: none; border-radius: 6px; overflow: hidden;
+            position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 7px; overflow: hidden;
         }
+        .envelope-front svg, .flap-face svg { display: block; }
         .envelope-flap {
-            position: absolute; top: 0; left: 0; width: 100%; height: 160px;
-            transform-origin: top; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); z-index: 4; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.15));
+            position: absolute; top: 0; left: 0; width: 100%; height: 160px; z-index: 4;
+            transform-origin: top; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.45, 0, 0.3, 1);
+        }
+        .flap-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+        .flap-outer { filter: drop-shadow(0 3px 3px rgba(60, 4, 18, 0.35)) drop-shadow(0 9px 12px rgba(60, 4, 18, 0.28)); }
+        .flap-lining { transform: rotateX(180deg); }
+        /* 緩緩掠過的絲光 */
+        .envelope-sheen {
+            position: absolute; inset: 0; z-index: 4; border-radius: 7px; pointer-events: none; transition: opacity 0.2s;
+            background: linear-gradient(112deg, transparent 44%, rgba(255, 232, 190, 0.22) 50%, transparent 56%) no-repeat 150% 0 / 260% 100%;
+            animation: env-sheen 7s ease-in-out infinite;
         }
         .envelope-seal {
-            position: absolute; top: 140px; left: 50%; transform: translate(-50%, -50%);
-            width: 85px; height: 85px; background: var(--gold-gradient);
-            border-radius: 50%; display: flex; justify-content: center; align-items: center;
-            color: var(--env-body); font-size: 2.5rem; font-family: 'Noto Serif TC', serif;
-            font-weight: bold; z-index: 5; cursor: pointer; border: 2px solid #FFF8DC;
-            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.6), inset 0 2px 5px rgba(255,255,255,0.9), inset 0 -3px 5px rgba(0,0,0,0.2);
-            transition: transform 0.2s, opacity 0.3s; animation: seal-pulse 2s infinite; 
+            position: absolute; top: 140px; left: 50%; width: 96px; height: 96px; transform: translate(-50%, -50%);
+            z-index: 5; cursor: pointer; transition: transform 0.35s ease, opacity 0.35s ease;
+            filter: drop-shadow(0 2px 2px rgba(50, 4, 14, 0.5)) drop-shadow(0 8px 10px rgba(50, 4, 14, 0.4));
+            -webkit-tap-highlight-color: transparent;
         }
-        .envelope-seal:hover { transform: translate(-50%, -50%) scale(1.08); }
-        
-        @keyframes seal-pulse {
-            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6), inset 0 2px 5px rgba(255,255,255,0.9); }
-            70% { box-shadow: 0 0 0 15px rgba(212, 175, 55, 0), inset 0 2px 5px rgba(255,255,255,0.9); }
-            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0), inset 0 2px 5px rgba(255,255,255,0.9); }
+        .envelope-seal svg { position: relative; display: block; width: 100%; height: 100%; }
+        .envelope-seal::before {
+            content: ''; position: absolute; inset: -14px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 196, 120, 0.42) 55%, rgba(255, 150, 110, 0) 71%);
+            animation: seal-glow 3.2s ease-in-out infinite;
         }
-        .envelope-hint { margin-top: 50px; color: var(--magenta-primary); font-size: 1.2rem; letter-spacing: 3px; font-weight: 700; }
+        .envelope-seal:hover { transform: translate(-50%, -50%) scale(1.05); }
+        .envelope-seal.opened { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(1.25); }
+
+        @keyframes seal-glow { 0%, 100% { opacity: 0.25; transform: scale(0.92); } 50% { opacity: 0.9; transform: scale(1.06); } }
+        @keyframes env-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+        @keyframes env-sheen { 0%, 30% { background-position: 150% 0; } 75%, 100% { background-position: -50% 0; } }
+        .envelope-hint {
+            display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 56px; padding: 0 16px;
+            color: #8E1230; font-size: 1.05rem; letter-spacing: 4px; font-weight: 700; transition: opacity 0.4s;
+        }
+        .envelope-hint::before, .envelope-hint::after { content: ''; flex: 0 0 28px; height: 1px; background: linear-gradient(90deg, transparent, #B8892B); }
+        .envelope-hint::after { transform: scaleX(-1); }
+        html[lang="en"] .envelope-hint { letter-spacing: 1px; }
+        @media (max-width: 400px) { .envelope-container { transform: scale(0.88); } .envelope-hint { margin-top: 40px; } }
+        @media (max-width: 350px) { .envelope-container { transform: scale(0.78); } }
+        @media (min-width: 769px) and (min-height: 820px) { .envelope-container { transform: scale(1.2); } .envelope-hint { margin-top: 80px; } }
+        @media (prefers-reduced-motion: reduce) { .envelope-container, .envelope-sheen, .envelope-seal::before { animation: none; } }
         #confetti-container { position: absolute; top: 140px; left: 50%; width: 1px; height: 1px; z-index: 6; pointer-events: none; }
         .confetti-xi { position: absolute; font-family: 'Noto Serif TC', serif; font-weight: bold; user-select: none; opacity: 0; }
         #falling-hearts-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9998; overflow: hidden; }
@@ -267,6 +289,76 @@
         }
         .info-card { padding: 15px; font-size: 1.15rem; line-height: 2.2; font-weight: 500; }
         .info-card strong { color: var(--magenta-primary); font-weight: 900; }
+        /* 迎賓・開席時間：香檳珍珠底 + 金箔框（配色集中於 --th-* 變數） */
+        @property --th-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        .time-highlight {
+            --th-bg: radial-gradient(120% 140% at 50% 0%, #FFFDF7 0%, #FCF0D6 50%, #F1DAA6 100%);
+            --th-num: linear-gradient(180deg, #D81B60 0%, #A3154F 50%, #6E0B3B 100%);
+            --th-num-solid: #A3154F;
+            --th-text: #7A0C42;
+            --th-line: rgba(200, 155, 50, 0.45);
+            --th-gem: #C9982B;
+            --th-ring: #FBEED2;
+            --th-spark: radial-gradient(circle, #FFF6D0 0%, #E0B23C 45%, #B8841E 100%);
+            --th-sheen: rgba(255, 255, 255, 0.95);
+            --th-shadow: 0 14px 30px -12px rgba(150, 105, 20, 0.45), 0 0 22px rgba(212, 175, 55, 0.25);
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            box-sizing: border-box; width: 100%; max-width: 420px; margin: 16px 0 4px; padding: 24px 14px 20px;
+            border: 2px solid transparent; border-radius: 16px; line-height: 1.3; vertical-align: top;
+            background:
+                var(--th-bg) padding-box,
+                conic-gradient(from var(--th-angle), #8C6414, #D4AF37 15%, #FFF6D0 25%, #D4AF37 35%, #8C6414 50%, #D4AF37 65%, #FFF6D0 75%, #D4AF37 85%, #8C6414) border-box;
+            box-shadow: var(--th-shadow);
+            animation: th-border 8s linear infinite;
+        }
+        /* 內框細金線 */
+        .time-highlight::before {
+            content: ''; position: absolute; inset: 6px; border-radius: 10px;
+            border: 1px solid var(--th-line); pointer-events: none;
+        }
+        /* 緩緩掠過的光澤 */
+        .time-highlight::after {
+            content: ''; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
+            background: linear-gradient(110deg, transparent 42%, var(--th-sheen) 50%, transparent 58%) no-repeat 150% 0 / 250% 100%;
+            animation: th-sheen 6s ease-in-out infinite;
+        }
+        .th-item { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .th-time {
+            font-family: 'Noto Serif TC', 'Times New Roman', serif; font-size: 2.1rem; font-weight: 900; line-height: 1.1; letter-spacing: 1px;
+            color: var(--th-num-solid); background: var(--th-num);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .th-label { color: var(--th-text); font-size: 0.95rem; font-weight: 700; letter-spacing: 3px; margin-right: -3px; white-space: nowrap; }
+        html[lang="en"] .th-label { font-size: 0.85rem; letter-spacing: 0.5px; margin-right: 0; }
+        .th-sep { position: relative; flex: 0 0 1px; height: 56px; margin: 0 8px; background: linear-gradient(180deg, transparent, #D4AF37 30%, #D4AF37 70%, transparent); }
+        .th-sep::after { content: ''; position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; background: var(--th-gem); transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 0 3px var(--th-ring); }
+        .th-spark {
+            position: absolute; width: 14px; height: 14px; opacity: 0; pointer-events: none;
+            background: var(--th-spark);
+            clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+            animation: th-twinkle 4.5s ease-in-out infinite;
+        }
+        .th-spark:nth-of-type(2) { top: -6px; right: 14%; }
+        .th-spark:nth-of-type(3) { bottom: -6px; left: 12%; width: 12px; height: 12px; animation-delay: 1.5s; }
+        .th-spark:nth-of-type(4) { top: 14px; left: 8%; width: 10px; height: 10px; animation-delay: 3s; }
+        @media (max-width: 400px) {
+            .time-highlight { padding-left: 10px; padding-right: 10px; }
+            .th-time { font-size: 1.85rem; }
+            .th-sep { margin: 0 5px; }
+            html[lang="en"] .th-label { font-size: 0.8rem; letter-spacing: 0; }
+        }
+        /* 極窄螢幕改為上下排列 */
+        @media (max-width: 350px) {
+            .time-highlight { flex-direction: column; }
+            .th-item { flex: none; }
+            .th-sep { flex: 0 0 1px; width: 70%; height: 1px; margin: 16px 0; background: linear-gradient(90deg, transparent, #D4AF37 30%, #D4AF37 70%, transparent); }
+        }
+        @keyframes th-border { to { --th-angle: 360deg; } }
+        @keyframes th-sheen { 0%, 35% { background-position: 150% 0; } 80%, 100% { background-position: -50% 0; } }
+        @keyframes th-twinkle { 0%, 40%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 20% { opacity: 1; transform: scale(1) rotate(45deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            .time-highlight, .time-highlight::after, .th-spark { animation: none; }
+        }
         .info-divider { border: 0; border-top: 2px solid var(--pink-bg); margin: 25px 0; }
         
         .btn-group { display: flex; flex-direction: column; gap: 15px; max-width: 280px; margin: 30px auto 10px auto; }
@@ -498,53 +590,66 @@
                 </div>
             </div>
             <div class="envelope-front">
-                <svg width="100%" height="100%" viewBox="0 0 360 250" preserveAspectRatio="none">
+                <svg width="100%" height="100%" viewBox="0 0 360 250" aria-hidden="true">
                     <defs>
-                        <filter id="paper-texture">
-                            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
-                            <feColorMatrix type="matrix" values="1 0 0 0 0  0 0.9 0 0 0  0 0.8 0 0 0  0 0 0 0.08 0" in="noise" result="coloredNoise" />
-                            <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
-                        </filter>
-                        <linearGradient id="gold-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#FFF3C4" />
-                            <stop offset="50%" stop-color="#D4AF37" />
-                            <stop offset="100%" stop-color="#AA7C11" />
+                        <linearGradient id="env-red" x1="0" y1="0" x2="0.35" y2="1">
+                            <stop offset="0" stop-color="#C01C38"/><stop offset="0.55" stop-color="#A81230"/><stop offset="1" stop-color="#860A24"/>
                         </linearGradient>
+                        <linearGradient id="env-foil" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#FFF1C2"/><stop offset="0.3" stop-color="#E3BC5A"/><stop offset="0.55" stop-color="#FBE6A6"/><stop offset="0.8" stop-color="#C9982F"/><stop offset="1" stop-color="#F0D07C"/>
+                        </linearGradient>
+                        <pattern id="env-linen" width="4" height="4" patternUnits="userSpaceOnUse">
+                            <path d="M0,0.5 H4 M0,2.5 H4" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="0.7"/><path d="M0.5,0 V4 M2.5,0 V4" stroke="#2A0008" stroke-opacity="0.07" stroke-width="0.7"/>
+                        </pattern>
                     </defs>
-                    <path d="M 0,0 L 170,125 L 0,250 Z" fill="#E63956" filter="url(#paper-texture)" stroke="url(#gold-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M 360,0 L 190,125 L 360,250 Z" fill="#E63956" filter="url(#paper-texture)" stroke="url(#gold-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M 0,250 L 180,105 L 360,250 Z" fill="#D12443" filter="url(#paper-texture)" stroke="url(#gold-stroke)" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M 15,60 Q 60,110 15,160 Q 40,190 20,220" fill="none" stroke="url(#gold-stroke)" stroke-width="1.8" opacity="0.9"/>
-                    <circle cx="35" cy="100" r="2.5" fill="url(#gold-stroke)" opacity="0.9"/>
-                    <circle cx="45" cy="125" r="3.5" fill="url(#gold-stroke)" opacity="0.9"/>
-                    <circle cx="32" cy="145" r="2" fill="url(#gold-stroke)" opacity="0.9"/>
-                    <path d="M 40,115 Q 50,110 55,120" fill="none" stroke="url(#gold-stroke)" stroke-width="1.5" opacity="0.8"/>
-                    <path d="M 345,60 Q 300,110 345,160 Q 320,190 340,220" fill="none" stroke="url(#gold-stroke)" stroke-width="1.8" opacity="0.9"/>
-                    <circle cx="325" cy="100" r="2.5" fill="url(#gold-stroke)" opacity="0.9"/>
-                    <circle cx="315" cy="125" r="3.5" fill="url(#gold-stroke)" opacity="0.9"/>
-                    <circle cx="328" cy="145" r="2" fill="url(#gold-stroke)" opacity="0.9"/>
-                    <path d="M 320,115 Q 310,110 305,120" fill="none" stroke="url(#gold-stroke)" stroke-width="1.5" opacity="0.8"/>
+                    <path d="M0,0 L166,124 Q180,134 194,124 L360,0 V243 Q360,250 353,250 H7 Q0,250 0,243Z" fill="url(#env-red)"/>
+                    <path d="M0,0 L166,124 Q180,134 194,124 L360,0 V243 Q360,250 353,250 H7 Q0,250 0,243Z" fill="url(#env-linen)"/>
+                    <path d="M0,0 L166,124 Q180,134 194,124 L360,0" fill="none" stroke="#E9C66B" stroke-width="1.4"/>
+                    <path d="M0.7,1 V243 Q0.7,249.3 7,249.3 H353 Q359.3,249.3 359.3,243 V1" fill="none" stroke="#D9AE4C" stroke-width="1.2"/>
+                    <path d="M9,34 V236 Q9,241 14,241 H346 Q351,241 351,236 V34" fill="none" stroke="#E9C66B" stroke-opacity="0.6" stroke-width="0.7" stroke-linejoin="round"/>
+                    <text x="180" y="226" text-anchor="middle" fill="#F1D285" font-family="'Noto Serif TC', 'Times New Roman', serif" font-size="11" font-weight="900" letter-spacing="2.4">2027.01.01</text>
                 </svg>
             </div>
             <div class="envelope-flap" id="envelope-flap">
-                <svg width="100%" height="100%" viewBox="0 0 360 160" preserveAspectRatio="none">
+                <div class="flap-face flap-outer">
+                    <svg width="100%" height="100%" viewBox="0 0 360 160" aria-hidden="true">
+                        <defs><linearGradient id="flap-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B91935"/><stop offset="0.6" stop-color="#C4203D"/><stop offset="1" stop-color="#A91331"/></linearGradient></defs>
+                        <path d="M7,0 H353 Q360,0 354,5 L196,140 Q180,153 164,140 L6,5 Q0,0 7,0Z" fill="url(#flap-red)"/>
+                        <path d="M7,0 H353 Q360,0 354,5 L196,140 Q180,153 164,140 L6,5 Q0,0 7,0Z" fill="url(#env-linen)"/>
+                        <path d="M7,0 H353 Q360,0 354,5 L196,140 Q180,153 164,140 L6,5 Q0,0 7,0Z" fill="none" stroke="url(#env-foil)" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M29,8 H331 L190,128 Q180,136 170,128 Z" fill="none" stroke="#E9C66B" stroke-opacity="0.75" stroke-width="0.7" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="flap-face flap-lining">
+                    <svg width="100%" height="100%" viewBox="0 0 360 160" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="lining-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF1DA"/><stop offset="1" stop-color="#EBD3A0"/></linearGradient>
+                            <pattern id="lining-wave" width="24" height="12" patternUnits="userSpaceOnUse"><g fill="none" stroke="#C39A45" stroke-opacity="0.55" stroke-width="0.7"><path d="M0,12 A12,12 0 0 1 24,12 M4,12 A8,8 0 0 1 20,12 M8,12 A4,4 0 0 1 16,12"/><path d="M-12,6 A12,12 0 0 1 12,6 M-8,6 A8,8 0 0 1 8,6 M12,6 A12,12 0 0 1 36,6 M16,6 A8,8 0 0 1 32,6"/></g></pattern>
+                        </defs>
+                        <g transform="translate(0,160) scale(1,-1)">
+                            <path d="M7,0 H353 Q360,0 354,5 L196,140 Q180,153 164,140 L6,5 Q0,0 7,0Z" fill="#A81230"/>
+                            <path d="M16,3 H344 L191,133 Q180,142 169,133 Z" fill="url(#lining-gold)"/>
+                            <path d="M16,3 H344 L191,133 Q180,142 169,133 Z" fill="url(#lining-wave)" stroke="#D9AE4C" stroke-width="1"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="envelope-sheen" id="envelope-sheen"></div>
+            <div id="confetti-container"></div>
+            <div class="envelope-seal" id="envelope-seal" onclick="openEnvelope()">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
                     <defs>
-                        <filter id="paper-texture-flap">
-                            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
-                            <feColorMatrix type="matrix" values="1 0 0 0 0  0 0.9 0 0 0  0 0.8 0 0 0  0 0 0 0.08 0" in="noise" result="coloredNoise" />
-                            <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
-                        </filter>
-                        <linearGradient id="gold-stroke-flap" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#FFF3C4" />
-                            <stop offset="50%" stop-color="#D4AF37" />
-                            <stop offset="100%" stop-color="#AA7C11" />
-                        </linearGradient>
+                        <radialGradient id="wax-base" cx="0.34" cy="0.26" r="0.85"><stop offset="0" stop-color="#FFF0BD"/><stop offset="0.3" stop-color="#E6C266"/><stop offset="0.68" stop-color="#BD8E2C"/><stop offset="1" stop-color="#7F570F"/></radialGradient>
+                        <linearGradient id="wax-well" x1="0.15" y1="0.1" x2="0.85" y2="0.95"><stop offset="0" stop-color="#AE8023"/><stop offset="0.5" stop-color="#CFA443"/><stop offset="1" stop-color="#EBCB78"/></linearGradient>
+                        <linearGradient id="wax-rim" x1="0.15" y1="0.1" x2="0.85" y2="0.95"><stop offset="0" stop-color="#6E4A0C"/><stop offset="0.5" stop-color="#B98B2D"/><stop offset="1" stop-color="#FFF3C8"/></linearGradient>
                     </defs>
-                    <path d="M 0,0 L 360,0 L 180,145 Z" fill="#ED4560" filter="url(#paper-texture-flap)" stroke="url(#gold-stroke-flap)" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M96.4,44.9 Q97.8,50.0 96.7,55.2 Q95.7,60.4 93.3,65.1 Q90.9,69.7 88.5,74.2 Q86.0,78.7 82.4,82.5 Q78.8,86.2 74.3,88.7 Q69.8,91.2 65.0,93.1 Q60.3,94.9 55.1,95.1 Q50.0,95.3 45.1,94.2 Q40.1,93.2 35.1,92.3 Q30.0,91.5 25.1,89.4 Q20.3,87.3 16.7,83.3 Q13.2,79.4 10.5,74.8 Q7.8,70.3 6.5,65.3 Q5.3,60.2 5.5,55.1 Q5.8,50.0 5.9,45.0 Q6.0,40.0 7.0,34.9 Q8.0,29.8 11.1,25.6 Q14.1,21.4 17.8,17.8 Q21.5,14.2 25.7,11.3 Q29.9,8.3 34.8,6.8 Q39.8,5.2 44.9,4.3 Q50.0,3.3 55.3,3.4 Q60.6,3.5 65.3,6.0 Q69.9,8.6 73.8,12.0 Q77.6,15.3 81.4,18.7 Q85.1,22.0 87.9,26.2 Q90.7,30.4 92.8,35.1 Q95.0,39.7 96.4,44.9Z" fill="url(#wax-base)"/>
+                    <path d="M12,40 C17,22 32,10 50,9" fill="none" stroke="#FFFBE6" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="50" cy="50" r="34" fill="url(#wax-well)" stroke="url(#wax-rim)" stroke-width="1.8"/>
+                    <circle cx="50" cy="50" r="30" fill="none" stroke="#7F570F" stroke-opacity="0.55" stroke-width="0.8" stroke-dasharray="0.1 2.6" stroke-linecap="round"/>
+                    <text x="51" y="64.6" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="900" font-size="37" fill="#6B470A">囍</text><text x="49.2" y="62.7" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="900" font-size="37" fill="#FFF4CC">囍</text><text x="50" y="63.5" text-anchor="middle" font-family="'Noto Serif TC', serif" font-weight="900" font-size="37" fill="#8A5E12">囍</text>
                 </svg>
             </div>
-            <div id="confetti-container"></div>
-            <div class="envelope-seal" id="envelope-seal" onclick="openEnvelope()">囍</div>
         </div>
         <div class="envelope-hint" id="envelope-hint" data-i18n="env_hint">點擊封蠟章開啟喜帖</div>
     </div>
@@ -600,7 +705,7 @@
             <p style="margin: 0;" data-i18n="info_banquet_date">
                 國曆：2027 年 1 月 1 日 (五)<br>
                 農曆：丙午年 十一月廿四<br>
-                11:30 迎賓入席 / 12:30 準時開席<br><br>
+                <span class='time-highlight'><span class='th-item'><span class='th-time'>11:30</span> <span class='th-label'>迎賓入席</span></span><i class='th-sep' aria-hidden='true'></i><span class='th-item'><span class='th-time'>12:20</span> <span class='th-label'>準時開席</span></span><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i></span><br><br>
                 <strong>維多麗亞酒店<br>Grand Victoria Hotel</strong><br>
                 台北市中山區敬業四路168號
             </p>
@@ -734,8 +839,8 @@
             <div class="game-divider"></div>
             <h3 data-i18n="game_teaser_title">婚禮遊戲互動專區</h3>
             <p data-i18n="game_teaser_desc">當天有愛的留言、大冒險、抽卡等遊戲，期待婚禮現場與你同樂！</p>
-            <a href="#" class="game-btn disabled" data-i18n="game_btn" onclick="return false;">進入婚禮遊戲</a>
-            <div class="game-footer-text" data-i18n="game_footer">敬請期待，當天開放 ✨</div>
+            <a id="gameBtn" class="game-btn disabled" role="link" aria-disabled="true" data-i18n="game_btn">進入婚禮遊戲</a>
+            <div class="game-footer-text" id="gameFooter" data-i18n="game_footer">敬請期待，當天開放 ✨</div>
         </div>
         
         <div class="footer-text" data-i18n="footer">With love · 誠摯邀請</div>
@@ -768,7 +873,7 @@
                 "info_host_title": "【 主 婚 人 】",
                 "info_host": "男方：黃偉強、馮莉梅<br>女方：王金山、盛惠寶",
                 "info_banquet_title": "【 婚 宴 資 訊 】",
-                "info_banquet_date": "國曆：2027 年 1 月 1 日 (五)<br>農曆：丙午年 十一月廿四<br>11:30 迎賓入席 / 12:30 準時開席<br><br><strong>維多麗亞酒店<br>Grand Victoria Hotel</strong><br>台北市中山區敬業四路168號",
+                "info_banquet_date": "國曆：2027 年 1 月 1 日 (五)<br>農曆：丙午年 十一月廿四<br><span class='time-highlight'><span class='th-item'><span class='th-time'>11:30</span> <span class='th-label'>迎賓入席</span></span><i class='th-sep' aria-hidden='true'></i><span class='th-item'><span class='th-time'>12:20</span> <span class='th-label'>準時開席</span></span><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i></span><br><br><strong>維多麗亞酒店<br>Grand Victoria Hotel</strong><br>台北市中山區敬業四路168號",
                 "info_traffic_title": "【 交 通 資 訊 】",
                 "info_traffic": "🚇 捷運劍南路站 3 號出口步行<br>🚗 飯店備有地下停車場，賓客享免費停車 6 小時",
                 "btn_traffic": "官網交通與停車指南",
@@ -824,7 +929,8 @@
                 "game_teaser_title": "婚禮遊戲互動專區",
                 "game_teaser_desc": "當天有愛的留言、大冒險、抽卡等遊戲，期待婚禮現場與你同樂！",
                 "game_btn": "進入婚禮遊戲",
-                "game_footer": "敬請期待，當天開放 ✨"
+                "game_footer": "敬請期待，當天開放 ✨",
+                "game_footer_open": "遊戲現已開放，歡迎加入 ✨"
             },
             "ja": {
                 "title": "黄・王 結婚披露宴 | 凱銘 & 詠萱",
@@ -846,7 +952,7 @@
                 "info_host_title": "【 両 家 代 表 】",
                 "info_host": "新郎側：黄偉強、馮莉梅<br>新婦側：王金山、盛惠宝",
                 "info_banquet_title": "【 披 露 宴 ご 案 内 】",
-                "info_banquet_date": "令和9年 1月 1日 (金)<br>旧暦：丙午年 11月24日<br>11:30 受付開始 / 12:30 開宴<br><br><strong>グランドヴィクトリアホテル</strong><br>台北市中山区敬業四路168号",
+                "info_banquet_date": "令和9年 1月 1日 (金)<br>旧暦：丙午年 11月24日<br><span class='time-highlight'><span class='th-item'><span class='th-time'>11:30</span> <span class='th-label'>受付開始</span></span><i class='th-sep' aria-hidden='true'></i><span class='th-item'><span class='th-time'>12:20</span> <span class='th-label'>開宴</span></span><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i></span><br><br><strong>グランドヴィクトリアホテル</strong><br>台北市中山区敬業四路168号",
                 "info_traffic_title": "【 ア ク セ ス 】",
                 "info_traffic": "🚇 MRT剣南路駅 3番出口より徒歩<br>🚗 ホテル地下駐車場あり（ゲスト6時間無料）",
                 "btn_traffic": "公式アクセス・駐車場ガイド",
@@ -902,7 +1008,8 @@
                 "game_teaser_title": "ウェディングゲーム専用コーナー",
                 "game_teaser_desc": "当日は愛のメッセージ、お題チャレンジ、カードガチャなどのゲームをご用意。結婚式で一緒に盛り上がりましょう！",
                 "game_btn": "ウェディングゲームに参加する",
-                "game_footer": "お楽しみに！当日公開予定です ✨"
+                "game_footer": "お楽しみに！当日公開予定です ✨",
+                "game_footer_open": "ただいま公開中！ぜひご参加ください ✨"
             },
             "en": {
                 "title": "Wong & Wang Wedding | Hoi Ming & Yung Hsuan",
@@ -924,7 +1031,7 @@
                 "info_host_title": "【 HOSTED BY 】",
                 "info_host": "Groom's Parents: Wong Wai Keung, Fung Li Mui<br>Bride's Parents: Wang Chin Shan, Sheng Hui Pao",
                 "info_banquet_title": "【 BANQUET INFO 】",
-                "info_banquet_date": "Date: Friday, January 1, 2027<br>Lunar: Nov 24, Year of the Horse<br>11:30 Reception / 12:30 Banquet Starts<br><br><strong>Grand Victoria Hotel</strong><br>No. 168, Jingye 4th Rd., Zhongshan Dist., Taipei City",
+                "info_banquet_date": "Date: Friday, January 1, 2027<br>Lunar: Nov 24, Year of the Horse<br><span class='time-highlight'><span class='th-item'><span class='th-time'>11:30</span> <span class='th-label'>Reception</span></span><i class='th-sep' aria-hidden='true'></i><span class='th-item'><span class='th-time'>12:20</span> <span class='th-label'>Banquet Starts</span></span><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i><i class='th-spark' aria-hidden='true'></i></span><br><br><strong>Grand Victoria Hotel</strong><br>No. 168, Jingye 4th Rd., Zhongshan Dist., Taipei City",
                 "info_traffic_title": "【 TRANSPORTATION 】",
                 "info_traffic": "🚇 Walk from MRT Jiannan Rd. Station Exit 3<br>🚗 Complimentary underground parking for 6 hours",
                 "btn_traffic": "Official Traffic & Parking Guide",
@@ -980,7 +1087,8 @@
                 "game_teaser_title": "Wedding Game Interactive Zone",
                 "game_teaser_desc": "Join us for loving messages, exciting challenges, and card collecting games. We can't wait to have fun with you at the wedding!",
                 "game_btn": "Enter Wedding Game",
-                "game_footer": "Stay tuned, opens on the wedding day ✨"
+                "game_footer": "Stay tuned, opens on the wedding day ✨",
+                "game_footer_open": "Now open. Come and join us ✨"
             }
         };
 
@@ -1092,32 +1200,54 @@
             const letter = document.getElementById('envelope-letter');
             const cardInner = document.getElementById('card-inner');
             
-            seal.style.opacity = '0';
-            seal.style.pointerEvents = 'none';
+            seal.classList.add('opened');
             hint.style.opacity = '0';
+            document.getElementById('envelope-sheen').style.opacity = '0';
             createConfetti();
             flap.style.transform = 'rotateX(180deg)';
-            flap.style.zIndex = '1';
-            
+            // 封口翻過一半後移到信紙後方
+            setTimeout(() => { flap.style.zIndex = '1'; }, 360);
+            // 信紙先從信封中抽出，再落到信封前方
+            setTimeout(() => { letter.style.transform = 'translateY(-215px)'; }, 700);
             setTimeout(() => {
-                letter.style.transform = 'translateY(-140px) scale(1.05)';
                 letter.style.zIndex = '6';
-            }, 500);
-            setTimeout(() => {
-                cardInner.style.transform = 'rotateY(180deg)';
-            }, 2500);
+                letter.style.transform = 'translateY(-60px) scale(1.06)';
+            }, 1700);
+            setTimeout(() => { cardInner.style.transform = 'rotateY(180deg)'; }, 2900);
             setTimeout(() => {
                 wrapper.style.opacity = '0';
                 wrapper.style.visibility = 'hidden';
                 startFallingHearts();
-            }, 4500);
+            }, 5000);
         }
 
-        const weddingDate = new Date("Jan 1, 2027 12:30:00").getTime();
-        const timer = setInterval(function() {
+        // 婚禮遊戲連結：台北時間 2027/1/1 00:00 起開放（與倒數計時無關）
+        const GAME_URL = "https://helios3381.github.io/wedding-app/";
+        const gameOpenDate = new Date("2027-01-01T00:00:00+08:00").getTime();
+        let gameOpened = false;
+        function openWeddingGame() {
+            gameOpened = true;
+            const btn = document.getElementById('gameBtn');
+            btn.href = GAME_URL;
+            btn.target = '_blank';
+            btn.rel = 'noopener';
+            btn.classList.remove('disabled');
+            btn.removeAttribute('role');
+            btn.removeAttribute('aria-disabled');
+            const footer = document.getElementById('gameFooter');
+            footer.setAttribute('data-i18n', 'game_footer_open');
+            footer.innerHTML = i18n[document.documentElement.lang]['game_footer_open'];
+        }
+
+        // 以台北時間 (UTC+8) 為準，不受賓客所在時區影響
+        const weddingDate = new Date("2027-01-01T12:20:00+08:00").getTime();
+        const timer = setInterval(updateCountdown, 1000);
+        updateCountdown();
+        function updateCountdown() {
             const now = new Date().getTime();
+            if (!gameOpened && now >= gameOpenDate) { openWeddingGame(); }
             const distance = weddingDate - now;
-            if (distance < 0) {
+            if (distance <= 0) {
                 clearInterval(timer);
                 document.getElementById("countdown").innerHTML = `<div style='font-size:1.8rem; color:#D81B60; font-weight:900;' data-i18n="wedding_started">${i18n[document.documentElement.lang]['wedding_started']}</div>`;
                 return;
@@ -1126,7 +1256,7 @@
             document.getElementById("hours").innerHTML = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
             document.getElementById("minutes").innerHTML = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
             document.getElementById("seconds").innerHTML = Math.floor((distance % (1000 * 60)) / 1000);
-        }, 1000);
+        }
 
         function downloadICS() {
             const lang = document.documentElement.lang || 'zh-TW';
@@ -1136,7 +1266,7 @@
                 "VERSION:2.0" + nl +
                 "BEGIN:VEVENT" + nl +
                 "SUMMARY:" + info.ics_summary + nl +
-                "DTSTART;TZID=Asia/Taipei:20270101T120000" + nl +
+                "DTSTART;TZID=Asia/Taipei:20270101T113000" + nl +
                 "DTEND;TZID=Asia/Taipei:20270101T153000" + nl +
                 "LOCATION:" + info.ics_location + nl +
                 "DESCRIPTION:" + info.ics_description + nl +
