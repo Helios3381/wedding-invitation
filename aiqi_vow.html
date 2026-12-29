@@ -32,6 +32,19 @@ main{height:100%;display:grid;grid-template:minmax(0,1fr)/31% minmax(0,1fr)}
 .paper::before,.paper::after{content:"";position:absolute;pointer-events:none;inset:12px;border:3px solid var(--red)}
 .paper::after{inset:19px;border-width:1px}
 h1{font:900 2.4em/1.1 var(--song);color:var(--red);letter-spacing:.14em;white-space:nowrap}
+.top{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3em}
+#say{display:inline-flex;align-items:center;gap:8px}
+#say svg{width:22px;height:22px;flex:none;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#say .i-play{fill:none}#say .i-stop{display:none}#say.on .i-play{display:none}#say.on .i-stop{display:inline}
+#say.on{background:var(--red);color:#fff}
+#mute{position:absolute;right:0;top:100%;z-index:2;padding:.5em .9em;border-radius:10px;background:var(--ink);color:#fff;font:15px/1.5 system-ui,sans-serif}
+#turn{margin-inline:auto .4em;font-weight:700;font-size:.94em;color:var(--red)}
+h1,.intro,.end,#vows li{position:relative;border-radius:.5em;transition:background .3s,box-shadow .3s}
+.now{background:var(--pink);box-shadow:0 0 0 .16em var(--pink)}
+h1.now,h1.turn{box-shadow:none}
+.now.turn{background:#ffe7b3;box-shadow:0 0 0 .16em #ffe7b3;cursor:pointer}h1.now.turn{box-shadow:none}
+.turn::after{content:"";position:absolute;left:0;right:0;bottom:-.1em;height:4px;border-radius:2px;background:var(--red);transform-origin:left;animation:left var(--d) linear both}h1.turn::after{bottom:0}
+@keyframes left{to{transform:scaleX(0)}}
 .intro{font-size:.94em}
 .intro b{font-weight:700;color:var(--red)}
 ol{list-style:none;display:grid;gap:.2em}
@@ -63,7 +76,7 @@ dialog p{margin:12px 0}dialog .acts{justify-content:center}
 <main id="main">
 <div id="art" role="img" aria-label="剪紙風插畫：金門的燕尾厝與香港的高樓隔海相望，帆船航行在囍字明月下"></div>
 <div class="hold"><section class="paper">
-<h1>愛妻宣言</h1>
+<div class="top"><h1>愛妻宣言</h1><span id="turn" role="status"></span><button id="say" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M3 9v6h4l5 4.5v-15L7 9zM15 8.2a5 5 0 0 1 0 7.6M17.6 5.2a9 9 0 0 1 0 13.6"/><path class="i-stop" d="M6 6h12v12H6z"/></svg><span id="sayt">念給老婆聽</span></button><p id="mute" role="status" hidden></p></div>
 <p class="intro">我，<b>黃凱銘</b>，今天要娶<b>王詠萱</b>回家。在親友面前，我鄭重宣誓：</p>
 <ol id="vows">
 <li><i>一</i><span>老婆說的都對；如果聽起來不對，是我還沒想通。</span></li>
@@ -180,6 +193,37 @@ if(inClaude){$('dl').hidden=true;window.claude.use('downloads').then(d=>{dls=d;$
 $('save').onclick=async()=>{const b=$('save');b.disabled=true;try{blob=await shot();if($('shot').src)URL.revokeObjectURL($('shot').src);$('shot').src=URL.createObjectURL(blob);$('tip').textContent='長按圖片，選「加入照片」就能存到相簿。';$('dlg').showModal()}catch(e){b.textContent='請改用螢幕截圖'}b.disabled=false};
 $('dl').onclick=async()=>{const n='愛妻宣言.png';try{if(dls)return await dls.save({filename:n,data:blob});const f=new File([blob],n,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]});const a=document.createElement('a');a.href=$('shot').src;a.download=n;a.click()}catch(e){if(e&&e.name!=='AbortError')$('tip').textContent='沒有存成功，請長按圖片加入照片。'}};
 $('close').onclick=()=>$('dlg').close();
+
+/* ---------- 朗讀：使用裝置內建的台灣華語語音，一行念完，留時間給新郎跟著念，再念下一行 ---------- */
+const REPEAT=1.3,EXTRA=1200;/* 新郎的時間＝這一行念了多久 × REPEAT ＋ EXTRA 毫秒 */
+const syn=window.speechSynthesis,say=$('say');
+if(syn&&window.SpeechSynthesisUtterance){
+ say.hidden=false;let run=0,tm=0,u=null,skip=null,lock=null;/* u 留在外層，避免念到一半被回收 */
+ const score=v=>{const n=v.name;return/eddy|flo|grand|reed|rocko|sandy|shelley/i.test(n)?-1:/zhiwei|yunjhe|志威|雲哲/i.test(n)?4:/premium|enhanced|高品質|增強/i.test(n)?3:/mei-?jia|美佳/i.test(n)?2:1};
+ const voice=()=>syn.getVoices().filter(v=>/^zh[-_](tw|hant[-_]tw)/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0];
+ syn.getVoices();
+ const mark=el=>{document.querySelectorAll('.now').forEach(e=>e.classList.remove('now','turn'));$('turn').textContent='';skip=null;if(el){el.classList.add('now');const b=el.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+ const face=on=>{say.classList.toggle('on',on);$('sayt').textContent=on?'先到這裡':'念給老婆聽';say.setAttribute('aria-label',on?'停止朗讀':'朗讀愛妻宣言')};
+ const stop=()=>{run++;clearTimeout(tm);if(syn.speaking||syn.pending)syn.cancel();mark();face(false);if(lock){lock.release().catch(()=>{});lock=null}};
+ /* 念的時候不讓螢幕自動關掉 */
+ const awake=async me=>{try{const l=await navigator.wakeLock.request('screen');if(me===run)lock=l;else l.release()}catch(e){}};
+ const fail=()=>{stop();$('mute').textContent='沒有聲音？請調高音量，或換一台裝置試試。';$('mute').hidden=false;setTimeout(()=>$('mute').hidden=true,6000)};
+ const start=()=>{const me=++run,h=document.querySelector('h1'),L=[[h],[document.querySelector('.intro')],...[...document.querySelectorAll('#vows li')].map(l=>[l,`第${l.children[0].textContent}條，${l.children[1].textContent}`]),[document.querySelector('.end')]].map(([e,t])=>[e,t||e.textContent]);
+  $('mute').hidden=true;face(true);awake(me);
+  const next=i=>{if(me!==run)return;skip=null;clearTimeout(tm);if(i>=L.length){stop();return}
+   const[el,t]=L[i];let over=false,t0=0;
+   const go=late=>{if(over||me!==run)return;over=true;clearTimeout(tm);const ms=Math.round((late===true?t.length*260:Date.now()-t0)*REPEAT+EXTRA);
+    el.style.setProperty('--d',ms+'ms');el.classList.add('turn');$('turn').textContent='新郎請念';skip=()=>next(i+1);tm=setTimeout(skip,ms)};
+   u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.9;const v=voice();if(v)u.voice=v;
+   u.onstart=()=>{if(me!==run)return;clearTimeout(tm);t0=Date.now();mark(el);tm=setTimeout(()=>{syn.cancel();go(true)},8000+t.length*600)};/* 有些裝置念完不會回報，時間到就接著念 */
+   u.onend=go;u.onerror=()=>{if(me===run&&!over)fail()};
+   tm=setTimeout(()=>{if(me===run)fail()},8000);syn.speak(u)};
+  if(syn.speaking||syn.pending)syn.cancel();next(0)};
+ face(false);say.onclick=()=>say.classList.contains('on')?stop():start();
+ /* 新郎先念完時，點一下那一行就繼續 */
+ $('main').addEventListener('click',e=>{if(skip&&e.target.closest('.turn'))skip()});
+ addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+}
 
 const ro=new ResizeObserver(()=>{drawArt();fit()});ro.observe($('art'));ro.observe($('pad'));
 drawArt();fit();ui();
