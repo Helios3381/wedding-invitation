@@ -31,7 +31,7 @@ main{height:100%;display:grid;grid-template:minmax(0,1fr)/38% minmax(0,1fr)}
 .paper{--u:clamp(15px,min(2.62cqh,2.95cqw),30px);font-size:var(--u);height:100%;padding:1.8em 2.3em 1.8em;display:flex;flex-direction:column;justify-content:space-between;gap:.3em;position:relative}
 .paper::before,.paper::after{content:"";position:absolute;pointer-events:none;inset:12px;border:3px solid var(--red)}
 .paper::after{inset:19px;border-width:1px}
-h1{font:900 2.9em/1.1 var(--song);color:var(--red);letter-spacing:.14em}
+h1{font:900 4.4em/1.08 var(--song);color:var(--red);letter-spacing:.14em;white-space:nowrap}
 .intro b{font-weight:700;color:var(--red)}
 ol{list-style:none;display:grid;gap:.34em}
 li{display:grid;grid-template-columns:1.75em 1fr;gap:.6em;align-items:start;line-height:1.45}
@@ -55,8 +55,8 @@ dialog{border:0;padding:18px;border-radius:14px;background:#fff;color:var(--ink)
 dialog::backdrop{background:#3c0713cc}
 dialog img{display:block;width:100%;max-height:68vh;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 dialog p{margin:12px 0}dialog .acts{justify-content:center}
-@media (max-aspect-ratio:1/1){main{grid-template:31% minmax(0,1fr)/minmax(0,1fr)}.paper{--u:clamp(15px,min(2.75cqh,3.05cqw),32px);padding-block:2em}#pad{height:21cqh}}
-@media (max-width:640px),(max-height:560px){main{height:auto;min-height:100%;grid-template:none;display:block}#art{height:230px}.hold{container-type:inline-size}.paper{--u:16px;height:auto;gap:1.1em;padding:2.3em 2em}h1{font-size:2.5em}#pad{height:150px}}
+@media (max-aspect-ratio:1/1){main{grid-template:31% minmax(0,1fr)/minmax(0,1fr)}.paper{--u:clamp(15px,min(2.75cqh,3.05cqw),32px);padding-block:2em}#pad{height:18cqh}}
+@media (max-width:640px),(max-height:560px){main{height:auto;min-height:100%;grid-template:none;display:block}#art{height:230px}.hold{container-type:inline-size}.paper{--u:16px;height:auto;gap:1.1em;padding:2.3em 2em}h1{font-size:min(4.4em,17.5cqw)}#pad{height:150px}}
 @media (max-width:640px){.foot{grid-template-columns:minmax(0,1fr)}.sign{order:-1}}
 </style>
 <main id="main">
@@ -67,12 +67,12 @@ dialog p{margin:12px 0}dialog .acts{justify-content:center}
 <ol id="vows">
 <li><i>一</i><span>老婆說的都對；如果聽起來不對，是我還沒想通。</span></li>
 <li><i>二</i><span>吵架不過夜，我先道歉；輸給老婆，不算輸。</span></li>
-<li><i>三</i><span>跆拳道只用來保護老婆，在家我負責碗盤和垃圾。</span></li>
+<li><i>三</i><span>家裡的碗盤和垃圾，都歸我負責。</span></li>
 <li><i>四</i><span>我話不多，但「我愛妳」和「辛苦了」每天都會說出口。</span></li>
 <li><i>五</i><span>遊戲可以重來，老婆只有一個；她一開口，我立刻下線。</span></li>
 <li><i>六</i><span>老婆買的都是必需品，我想買的先送審。</span></li>
-<li><i>七</i><span>出門會報備，回家先抱抱，紀念日一個都不忘。</span></li>
-<li><i>八</i><span>隔著海也走到了今天，往後妳在哪裡，家就在哪裡。</span></li>
+<li><i>七</i><span>回家先抱抱，紀念日一個都不忘。</span></li>
+<li><i>八</i><span>隔著海的日子到今天；往後每一天，我都在。</span></li>
 </ol>
 <p class="end">以上八條今日生效，期限一輩子；不得撤回，解釋權歸老婆所有。</p>
 <div class="foot">
@@ -165,9 +165,9 @@ async function shot(){
  x.fillStyle='#fff3f1';x.fillRect(0,0,w,h);x.drawImage(im,0,0,aw,h);
  x.strokeStyle='#c4122f';x.lineWidth=6;x.strokeRect(aw+28,28,w-aw-56,h-56);x.lineWidth=2;x.strokeRect(aw+42,42,w-aw-84,h-84);
  const L=aw+110,MW=w-L-110,t=(s,X,Y,f,col='#3c0713',max=MW,lh=60)=>{x.font=f;x.fillStyle=col;let l='';for(const ch of s){if(l&&x.measureText(l+ch).width>max&&!'，。；：、」'.includes(ch)){x.fillText(l,X,Y);Y+=lh;l=ch}else l+=ch}x.fillText(l,X,Y);return Y+lh};
- x.textBaseline='alphabetic';const T=document.querySelector('h1').textContent;let q=L;x.font='900 126px '+S;x.fillStyle='#c4122f';for(const ch of T){x.fillText(ch,q,200);q+=144}
- let y=t(document.querySelector('.intro').textContent,L,300,'400 43px '+K);y+=26;
- for(const li of document.querySelectorAll('#vows li')){x.fillStyle='#c4122f';x.beginPath();x.arc(L+36,y-15,36,0,7);x.fill();x.font='900 38px '+S;x.fillStyle='#fff';x.textAlign='center';x.fillText(li.children[0].textContent,L+36,y-1);x.textAlign='left';y=t(li.children[1].textContent,L+98,y,'400 43px '+K,'#3c0713',MW-98)+34}
+ x.textBaseline='alphabetic';const T=document.querySelector('h1').textContent;let q=L;x.font='900 190px '+S;x.fillStyle='#c4122f';for(const ch of T){x.fillText(ch,q,246);q+=217}
+ let y=t(document.querySelector('.intro').textContent,L,346,'400 43px '+K);y+=24;
+ for(const li of document.querySelectorAll('#vows li')){x.fillStyle='#c4122f';x.beginPath();x.arc(L+36,y-15,36,0,7);x.fill();x.font='900 38px '+S;x.fillStyle='#fff';x.textAlign='center';x.fillText(li.children[0].textContent,L+36,y-1);x.textAlign='left';y=t(li.children[1].textContent,L+98,y,'400 43px '+K,'#3c0713',MW-98)+31}
  t(document.querySelector('.end').textContent,L,y+4,'700 41px '+K);
  t($('d1').textContent,L,1470,'400 40px '+K);t($('d2').textContent,L,1530,'400 40px '+K);
  const sw=660,sh=270,sx=w-110-sw,sy=1262;t($('who').textContent,sx,sy+4,'700 42px '+K);
